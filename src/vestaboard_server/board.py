@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Sequence
 
-from vesta import Color, encode_row
+from vesta import Color, encode, encode_row
 from vesta.chars import COLS, ROWS, Row, Rows
 
 
@@ -50,6 +50,22 @@ def paint_patch(
 def labeled_line(label_color: int, label: str, text: str, *, align: str = "left") -> Row:
     inner = f"{{{int(label_color)}}} {label} {text}"
     return encode_row(inner, align=align, fill=Color.BLANK)
+
+
+def labeled_line_truncated(
+    label_color: int,
+    label: str,
+    text: str,
+    *,
+    align: str = "left",
+    max_encoded: int = COLS,
+) -> Row:
+    """Like :func:`labeled_line`, but shorten ``text`` so encoding uses at most ``max_encoded`` codes."""
+    prefix = f"{{{int(label_color)}}} {label} "
+    t = text
+    while t and len(encode(prefix + t)) > max_encoded:
+        t = t[:-1]
+    return labeled_line(label_color, label, t, align=align)
 
 
 def weather_sun_sprite() -> list[list[int]]:

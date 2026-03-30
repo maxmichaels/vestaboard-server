@@ -93,7 +93,19 @@ def load_config(path: str | os.PathLike[str]) -> AppConfig:
             "config: set vestaboard.local_api_key_env (recommended) or vestaboard.local_api_key"
         )
     if not api_key:
-        raise ValueError("config: Vestaboard Local API key is empty (check env var or inline key)")
+        env_name = key_env.strip() if isinstance(key_env, str) and key_env.strip() else None
+        hint = (
+            "check vestaboard.local_api_key in YAML or set the env var inside the container."
+        )
+        if env_name:
+            hint = (
+                f"os.environ[{env_name!r}] is unset or empty where the app runs. "
+                "For Docker Compose, add that variable to a project `.env` file next to "
+                "`docker-compose.yml` (Compose loads it automatically) or export it in the "
+                "same shell before `docker compose up`. "
+                "Verify with: `docker compose run --rm --no-deps vestaboard-server env | grep VESTA`"
+            )
+        raise ValueError(f"config: Vestaboard Local API key is empty — {hint}")
 
     mods = data.get("plugin_modules")
     if not isinstance(mods, list) or not all(isinstance(x, str) for x in mods):
