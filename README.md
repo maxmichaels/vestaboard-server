@@ -16,10 +16,21 @@ python -m vestaboard_server
 
 ## Docker
 
-Copy `config.example.yaml` to `config.yaml`, set `VESTABOARD_LOCAL_API_KEY`, then:
+Copy `config.example.yaml` to `config.yaml`. Put your Local API key where **Compose** can see it (not only in your IDE):
+
+1. **Recommended:** copy `.env.example` to `.env` in the project root and set `VESTABOARD_LOCAL_API_KEY=...`. Docker Compose loads `.env` automatically and passes the variable into the container.
+2. Or **export** in the same terminal you use for Compose: `export VESTABOARD_LOCAL_API_KEY='...'`.
+
+The name inside `config.yaml` (`vestaboard.local_api_key_env`, default `VESTABOARD_LOCAL_API_KEY`) must match the variable **inside the container**. Confirm:
+
+```bash
+docker compose run --rm --no-deps vestaboard-server env | grep VESTA
+```
+
+Then:
 
 ```bash
 docker compose up --build
 ```
 
-Use `network_mode: host` on the Pi so the container can reach `vestaboard.local` (or set `vestaboard.base_url` to your board’s IP).
+Use `network_mode: host` on the Pi so the container can reach `vestaboard.local` (or set `vestaboard.base_url` to your board’s IP). On **Docker Desktop** (Mac/Windows), `host` networking behaves differently than on Linux; for desktop tests you may need `vestaboard.base_url` set to the board’s LAN IP.

@@ -52,14 +52,28 @@ def test_run_forever_rotates_and_writes() -> None:
                 "results": [
                     {
                         "name": "A",
-                        "admin1": "B",
+                        "admin1": "California",
+                        "country_code": "US",
                         "latitude": 3.0,
                         "longitude": 4.0,
                         "postcodes": [z],
                     }
                 ]
             }
-        return {"current": {"temperature_2m": 1.0, "precipitation_probability": 0.0}}
+        return {
+            "current": {"temperature_2m": 1.0, "precipitation_probability": 0.0},
+            "daily": {
+                "time": [
+                    "2026-03-30",
+                    "2026-03-31",
+                    "2026-04-01",
+                    "2026-04-02",
+                    "2026-04-03",
+                ],
+                "temperature_2m_max": [70.0, 71.0, 72.0, 73.0, 74.0],
+                "precipitation_probability_max": [0.0, 0.0, 0.0, 0.0, 0.0],
+            },
+        }
 
     ctx = PluginContext(log=log, http_get_json=fake_get)
 

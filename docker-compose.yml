@@ -4,7 +4,9 @@ services:
     restart: unless-stopped
     network_mode: host
     environment:
-      VESTABOARD_CONFIG: /config/config.yaml
-      VESTABOARD_LOCAL_API_KEY: ${VESTABOARD_LOCAL_API_KEY:?set in .env or environment}
+      # List form: pass VESTABOARD_LOCAL_API_KEY from Compose’s env (shell + project `.env`)
+      # into the container. Avoid ${VAR}: default — an empty value becomes "" in the container.
+      - VESTABOARD_CONFIG=/config/config.yaml
+      - VESTABOARD_LOCAL_API_KEY
     volumes:
       - ./config.yaml:/config/config.yaml:ro
