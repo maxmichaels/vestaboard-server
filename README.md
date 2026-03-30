@@ -2,6 +2,8 @@
 
 YAML-configured service that rotates plugin-driven displays on a Vestaboard using the [Local API](https://docs.vestaboard.com/docs/local-api/introduction) and the [`vesta`](https://pypi.org/project/vesta/) Python client.
 
+**Plugins:** see [docs/PLUGINS.md](docs/PLUGINS.md) for the `@plugin` decorator, return type, YAML `args`, and sample code.
+
 ## Local development
 
 ```bash
