@@ -1,0 +1,10 @@
+services:
+  vestaboard-server:
+    build: .
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      VESTABOARD_CONFIG: /config/config.yaml
+      VESTABOARD_LOCAL_API_KEY: ${VESTABOARD_LOCAL_API_KEY:?set in .env or environment}
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro

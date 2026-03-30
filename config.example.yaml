@@ -1,0 +1,23 @@
+vestaboard:
+  # Local API base URL (Raspberry Pi on same LAN as the board)
+  base_url: "http://vestaboard.local:7000"
+  # Read API key from this environment variable (recommended for Docker)
+  local_api_key_env: "VESTABOARD_LOCAL_API_KEY"
+  # Alternatively set inline (not recommended for real deployments):
+  # local_api_key: "your-local-api-key"
+
+# Import paths executed at startup so @plugin decorators register callables
+plugin_modules:
+  - vestaboard_server.plugins.weather
+
+schedule:
+  displays:
+    - plugin_id: weather
+      # How long this plugin owns the board before rotation (seconds)
+      duration_seconds: 45
+      # How often to refetch / redraw while this display is active
+      refresh_interval_seconds: 300
+      args:
+        zip_code: "94107"
+        country_code: "US"
+        temperature_unit: "fahrenheit"

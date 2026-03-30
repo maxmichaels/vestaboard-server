@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vestaboard-server"
+version = "0.1.0"
+description = "YAML-driven Vestaboard controller with pluggable displays (Local API via vesta)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "vesta>=0.13",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+vestaboard-server = "vestaboard_server.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
