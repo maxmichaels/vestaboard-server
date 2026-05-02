@@ -57,7 +57,7 @@ def test_weather_display_builds_board(monkeypatch: pytest.MonkeyPatch) -> None:
 
     display = DisplayConfig(
         plugin_id="weather",
-        duration_seconds=1,
+        run_at=(),
         refresh_interval_seconds=1,
         args={"zip_code": "00000", "country_code": "US", "temperature_unit": "fahrenheit"},
     )
