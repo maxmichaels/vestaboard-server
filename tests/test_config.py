@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from datetime import time
 
 import pytest
 
@@ -22,7 +23,9 @@ plugin_modules:
 schedule:
   displays:
     - plugin_id: weather
-      duration_seconds: 10
+      run_at:
+        - "08:00"
+        - "12:30"
       refresh_interval_seconds: 5
       args:
         zip_code: "94107"
@@ -37,7 +40,7 @@ schedule:
     assert len(cfg.displays) == 1
     d0 = cfg.displays[0]
     assert d0.plugin_id == "weather"
-    assert d0.duration_seconds == 10
+    assert d0.run_at == (time(8, 0), time(12, 30))
     assert d0.refresh_interval_seconds == 5
     assert d0.args["zip_code"] == "94107"
 
@@ -56,7 +59,7 @@ plugin_modules: []
 schedule:
   displays:
     - plugin_id: weather
-      duration_seconds: 1
+      run_at: "08:00"
       refresh_interval_seconds: 1
       args: {}
 """,

@@ -1,6 +1,6 @@
 # Writing display plugins
 
-Plugins are plain Python callables registered with a **decorator**. The server imports the modules listed in `config.yaml` under `plugin_modules`, which runs the decorators and fills an internal registry. When a display slot is active, the server calls your function, takes the returned **6×22 character grid**, and sends it to the Vestaboard **Local API** via the [`vesta`](https://pypi.org/project/vesta/) library.
+Plugins are plain Python callables registered with a **decorator**. The server imports the modules listed in `config.yaml` under `plugin_modules`, which runs the decorators and fills an internal registry. When a scheduled plugin is active, the server calls your function, takes the returned **6×22 character grid**, and sends it to the Vestaboard **Local API** via the [`vesta`](https://pypi.org/project/vesta/) library.
 
 ## Decorator: `@plugin`
 
@@ -61,21 +61,23 @@ plugin_modules:
   - my_package.my_vestaboard_plugins
 ```
 
-2. **`schedule.displays`** — Reference `plugin_id` and pass **`args`**; they become **`kwargs`** on each call.
+2. **`schedule.displays`** — Reference `plugin_id`, choose one or more **`run_at`** times, and pass **`args`**; they become **`kwargs`** on each call.
 
 ```yaml
 schedule:
   displays:
     - plugin_id: hello
-      duration_seconds: 30
+      run_at:
+        - "08:00"
+        - "12:30"
       refresh_interval_seconds: 60
       args:
         message: "DOG PARK AT 3"
         urgent: true
 ```
 
-- **`duration_seconds`**: How long this display “owns” the board before the scheduler advances (or loops back to the first entry).
-- **`refresh_interval_seconds`**: While this display is active, how long to wait between **re-running** the plugin and pushing a new frame (capped by remaining time in the slot).
+- **`run_at`**: One or more local times of day when this plugin should become active. The plugin stays on the board until the next scheduled plugin starts.
+- **`refresh_interval_seconds`**: While this display is active, how long to wait between **re-running** the plugin and pushing a new frame.
 
 ## Building the board (Vesta)
 
@@ -128,7 +130,7 @@ plugin_modules:
 schedule:
   displays:
     - plugin_id: hello
-      duration_seconds: 20
+      run_at: "09:00"
       refresh_interval_seconds: 300
       args:
         message: "BACK IN 10 MIN"

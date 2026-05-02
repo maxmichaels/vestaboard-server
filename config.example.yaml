@@ -13,9 +13,12 @@ plugin_modules:
 schedule:
   displays:
     - plugin_id: weather
-      # How long this plugin owns the board before rotation (seconds)
-      duration_seconds: 45
-      # How often to refetch / redraw while this display is active
+      # Times of day when this plugin should take over the board.
+      # It stays active until the next scheduled plugin starts.
+      run_at:
+        - "07:00"
+        - "19:00"
+      # How often to refetch / redraw while this display is active.
       refresh_interval_seconds: 300
       args:
         zip_code: "94107"

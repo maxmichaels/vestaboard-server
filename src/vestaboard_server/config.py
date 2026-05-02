@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass
+from datetime import time
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -39,9 +40,10 @@ class VestaboardConfig:
 @dataclass(frozen=True)
 class DisplayConfig:
     plugin_id: str
-    duration_seconds: float
+    run_at: tuple[time, ...]
     refresh_interval_seconds: float
     args: Mapping[str, Any]
+    duration_seconds: float | None = None
 
 
 @dataclass(frozen=True)
@@ -66,6 +68,18 @@ def _require_positive_number(d: Mapping[str, Any], key: str) -> float:
     if x <= 0:
         raise ValueError(f"config: {key!r} must be > 0")
     return x
+
+
+def _require_time_of_day(value: Any, *, key: str) -> time:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"config: {key!r} must be a non-empty string time like '08:30'")
+    try:
+        parsed = time.fromisoformat(value.strip())
+    except ValueError as e:
+        raise ValueError(f"config: {key!r} must be a valid 24h time like '08:30'") from e
+    if parsed.tzinfo is not None:
+        raise ValueError(f"config: {key!r} must be a local time without timezone info")
+    return parsed
 
 
 def load_config(path: str | os.PathLike[str]) -> AppConfig:
@@ -120,21 +134,61 @@ def load_config(path: str | os.PathLike[str]) -> AppConfig:
         raise ValueError("config: schedule.displays must be a non-empty list")
 
     displays: list[DisplayConfig] = []
+    uses_run_at: bool | None = None
     for i, item in enumerate(displays_raw):
         if not isinstance(item, dict):
             raise ValueError(f"config: schedule.displays[{i}] must be a mapping")
         pid = _require_str(item, "plugin_id")
-        duration = _require_positive_number(item, "duration_seconds")
         refresh = _require_positive_number(item, "refresh_interval_seconds")
         args = item.get("args") or {}
         if not isinstance(args, dict):
             raise ValueError(f"config: schedule.displays[{i}].args must be a mapping")
+
+        run_at_raw = item.get("run_at")
+        duration_raw = item.get("duration_seconds")
+        has_run_at = run_at_raw is not None
+        has_duration = duration_raw is not None
+        if has_run_at and has_duration:
+            raise ValueError(
+                f"config: schedule.displays[{i}] must use either run_at or duration_seconds, not both"
+            )
+        if uses_run_at is None:
+            uses_run_at = has_run_at
+        elif uses_run_at != has_run_at:
+            raise ValueError(
+                "config: schedule.displays must consistently use run_at for all entries "
+                "or duration_seconds for all entries"
+            )
+
+        run_at: tuple[time, ...] = ()
+        duration: float | None = None
+        if has_run_at:
+            if isinstance(run_at_raw, str):
+                run_at_values = [run_at_raw]
+            elif isinstance(run_at_raw, Sequence):
+                run_at_values = list(run_at_raw)
+            else:
+                raise ValueError(f"config: schedule.displays[{i}].run_at must be a string or list of strings")
+            if not run_at_values:
+                raise ValueError(f"config: schedule.displays[{i}].run_at must not be empty")
+            run_at = tuple(
+                _require_time_of_day(value, key=f"schedule.displays[{i}].run_at[{j}]")
+                for j, value in enumerate(run_at_values)
+            )
+        elif has_duration:
+            duration = _require_positive_number(item, "duration_seconds")
+        else:
+            raise ValueError(
+                f"config: schedule.displays[{i}] must define run_at or duration_seconds"
+            )
+
         displays.append(
             DisplayConfig(
                 plugin_id=pid,
-                duration_seconds=duration,
+                run_at=run_at,
                 refresh_interval_seconds=refresh,
                 args=args,
+                duration_seconds=duration,
             )
         )
 
